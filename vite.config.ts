@@ -19,4 +19,19 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  base: '/static/react/',
+  build: {
+    // Django frontend folder structure - outputs to ../pkg/dist
+    // Django collectstatic will handle copying to final static folder
+    outDir: '../pkg/dist',
+    assetsDir: 'assets',
+    manifest: true,
+    rollupOptions: {
+      output: {
+        entryFileNames: 'assets/[name]-[hash].js',
+        chunkFileNames: 'assets/[name]-[hash].js',
+        assetFileNames: 'assets/[name]-[hash].[ext]',
+      },
+    },
+  },
 })

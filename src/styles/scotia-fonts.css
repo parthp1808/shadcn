@@ -1,0 +1,123 @@
+/**
+ * Scotiabank Custom Font Definitions
+ * 
+ * SETUP INSTRUCTIONS:
+ * 1. Place font files in: django_project/static/fonts/
+ *    Required files:
+ *    - scotia_rg.ttf (Scotia Regular)
+ *    - scotia_lt.ttf (Scotia Light)
+ *    - scotia_bd.ttf (Scotia Bold)
+ *    - scotia_it.ttf (Scotia Italic)
+ *    - scotia_ltit.ttf (Scotia Light Italic)
+ *    - scotia_bdit.ttf (Scotia Bold Italic)
+ *    - scotia_headline.ttf (Scotia Headline)
+ * 
+ * 2. After placing fonts, uncomment this entire file in src/styles/index.css
+ * 
+ * 3. Uncomment the font variables in src/styles/theme.css
+ * 
+ * 4. Update tailwind.config.ts to use Scotia fonts (see instructions below)
+ */
+
+/* Scotia Light */
+/* @font-face {
+  font-family: 'Scotia';
+  src: url('/static/fonts/scotia_lt.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+} */
+
+/* Scotia Light Italic */
+/* @font-face {
+  font-family: 'Scotia';
+  src: url('/static/fonts/scotia_ltit.ttf') format('truetype');
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+} */
+
+/* Scotia Regular */
+/* @font-face {
+  font-family: 'Scotia';
+  src: url('/static/fonts/scotia_rg.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+} */
+
+/* Scotia Bold */
+/* @font-face {
+  font-family: 'Scotia';
+  src: url('/static/fonts/scotia_bd.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+} */
+
+/* Scotia Italic */
+/* @font-face {
+  font-family: 'Scotia';
+  src: url('/static/fonts/scotia_it.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+} */
+
+/* Scotia Bold Italic */
+/* @font-face {
+  font-family: 'Scotia';
+  src: url('/static/fonts/scotia_bdit.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+} */
+
+/* Scotia Headline (for headings and emphasis) */
+/* @font-face {
+  font-family: 'Scotia Headline';
+  src: url('/static/fonts/scotia_headline.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+} */
+
+/**
+ * USAGE IN TAILWIND:
+ * 
+ * After uncommenting the @font-face rules above:
+ * 
+ * 1. Update tailwind.config.ts:
+ * 
+ * export default {
+ *   theme: {
+ *     extend: {
+ *       fontFamily: {
+ *         sans: ['Scotia', 'Inter', 'system-ui', 'sans-serif'],
+ *         headline: ['Scotia Headline', 'Scotia', 'Inter', 'sans-serif'],
+ *       },
+ *     },
+ *   },
+ * }
+ * 
+ * 2. Use in components:
+ * 
+ * <h1 className="font-headline">Scotiabank Heading</h1>
+ * <p className="font-sans">Regular text in Scotia font</p>
+ * <p className="font-light">Light text in Scotia Light</p>
+ * <p className="font-normal">Normal text in Scotia Regular</p>
+ * <p className="font-bold">Bold text in Scotia Bold</p>
+ * <p className="italic">Italic text in Scotia Italic</p>
+ * <p className="font-light italic">Light Italic in Scotia Light Italic</p>
+ * <p className="font-bold italic">Bold Italic in Scotia Bold Italic</p>
+ * 
+ * 3. Or update the root element in index.css:
+ * 
+ * body {
+ *   font-family: 'Scotia', 'Inter', system-ui, sans-serif;
+ * }
+ * 
+ * h1, h2, h3, h4, h5, h6 {
+ *   font-family: 'Scotia Headline', 'Scotia', 'Inter', sans-serif;
+ * }
+ */

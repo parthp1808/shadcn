@@ -43,7 +43,13 @@ export function CommandMenu() {
                       key={`${navItem.url}-${i}`}
                       value={navItem.title}
                       onSelect={() => {
-                        runCommand(() => navigate({ to: navItem.url }))
+                        runCommand(() => {
+                          if ((navItem as any).external) {
+                            window.location.href = navItem.url as string
+                          } else {
+                            navigate({ to: navItem.url })
+                          }
+                        })
                       }}
                     >
                       <div className='flex size-4 items-center justify-center'>
@@ -58,7 +64,13 @@ export function CommandMenu() {
                     key={`${navItem.title}-${subItem.url}-${i}`}
                     value={`${navItem.title}-${subItem.url}`}
                     onSelect={() => {
-                      runCommand(() => navigate({ to: subItem.url }))
+                      runCommand(() => {
+                        if ((subItem as any).external) {
+                          window.location.href = subItem.url as string
+                        } else {
+                          navigate({ to: subItem.url })
+                        }
+                      })
                     }}
                   >
                     <div className='flex size-4 items-center justify-center'>

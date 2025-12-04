@@ -1,28 +1,30 @@
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  /* Scotiabank Branding - Light Mode */
+  --background: rgb(255 255 255); /* White #FFFFFF */
+  --foreground: rgb(51 51 51); /* Dark Gray #333333 */
+  --card: rgb(255 255 255);
+  --card-foreground: rgb(51 51 51);
+  --popover: rgb(255 255 255);
+  --popover-foreground: rgb(51 51 51);
+  --primary: rgb(236 17 26); /* Scotiabank Red #EC111A */
+  --primary-foreground: rgb(255 255 255); /* White on red */
+  --secondary: rgb(245 245 245); /* Light gray for secondary elements */
+  --secondary-foreground: rgb(51 51 51);
+  --muted: rgb(245 245 245);
+  --muted-foreground: rgb(115 115 115);
+  --accent: rgb(245 245 245);
+  --accent-foreground: rgb(51 51 51);
+  --destructive: rgb(166 0 14); /* Darker red #A6000E for destructive */
+  --border: rgb(229 229 229);
+  --input: rgb(229 229 229);
+  --ring: rgb(236 17 26); /* Scotiabank Red for focus rings */
+  /* Chart colors using secondary palette sparingly */
+  --chart-1: rgb(236 17 26); /* Primary red #EC111A */
+  --chart-2: rgb(35 62 91); /* Deep blue #233E5B */
+  --chart-3: rgb(51 73 62); /* Forest green #33493E */
+  --chart-4: rgb(148 111 66); /* Warm brown #946F42 */
+  --chart-5: rgb(141 68 88); /* Mauve #8D4458 */
 
   --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
@@ -35,34 +37,42 @@
 }
 
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.14 0.04 259.21);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  /* Scotiabank Branding - Dark Mode */
+  --background: rgb(51 51 51); /* Dark Gray #333333 */
+  --foreground: rgb(255 255 255); /* White #FFFFFF */
+  --card: rgb(64 64 64); /* Slightly lighter than background */
+  --card-foreground: rgb(255 255 255);
+  --popover: rgb(64 64 64);
+  --popover-foreground: rgb(255 255 255);
+  --primary: rgb(236 17 26); /* Scotiabank Red #EC111A */
+  --primary-foreground: rgb(255 255 255); /* White on red */
+  --secondary: rgb(80 80 80); /* Lighter gray for secondary elements */
+  --secondary-foreground: rgb(255 255 255);
+  --muted: rgb(80 80 80);
+  --muted-foreground: rgb(190 190 190);
+  --accent: rgb(80 80 80);
+  --accent-foreground: rgb(255 255 255);
+  --destructive: rgb(236 17 26); /* Scotiabank Red for visibility in dark mode */
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: rgb(236 17 26); /* Scotiabank Red for focus rings */
+  /* Chart colors using secondary palette sparingly */
+  --chart-1: rgb(236 17 26); /* Primary red #EC111A */
+  --chart-2: rgb(35 62 91); /* Deep blue #233E5B */
+  --chart-3: rgb(51 73 62); /* Forest green #33493E */
+  --chart-4: rgb(148 111 66); /* Warm brown #946F42 */
+  --chart-5: rgb(141 68 88); /* Mauve #8D4458 */
 }
 
 @theme inline {
   --font-inter: 'Inter', 'sans-serif';
   --font-manrope: 'Manrope', 'sans-serif';
+  
+  /* Scotiabank Custom Fonts - Uncomment to use */
+  /* Make sure scotia_bd.ttf, scotia_headline.ttf, scotia_bdit.ttf, scotia_it.ttf */
+  /* are placed in: django_project/static/fonts/ */
+  /* --font-scotia: 'Scotia', 'Arial', 'sans-serif'; */
+  /* --font-scotia-headline: 'Scotia Headline', 'Arial', 'sans-serif'; */
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

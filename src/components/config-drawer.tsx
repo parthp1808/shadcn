@@ -1,21 +1,23 @@
 import { type SVGProps } from 'react'
 import { Root as Radio, Item } from '@radix-ui/react-radio-group'
 import { CircleCheck, RotateCcw, Settings } from 'lucide-react'
-import { IconDir } from '@/assets/custom/icon-dir'
 import { IconLayoutCompact } from '@/assets/custom/icon-layout-compact'
 import { IconLayoutDefault } from '@/assets/custom/icon-layout-default'
-import { IconLayoutFull } from '@/assets/custom/icon-layout-full'
 import { IconSidebarFloating } from '@/assets/custom/icon-sidebar-floating'
 import { IconSidebarInset } from '@/assets/custom/icon-sidebar-inset'
 import { IconSidebarSidebar } from '@/assets/custom/icon-sidebar-sidebar'
+import { IconNavbarSingle } from '@/assets/custom/icon-navbar-single'
+import { IconNavbarDual } from '@/assets/custom/icon-navbar-dual'
+import { IconNoSidebar } from '@/assets/custom/icon-no-sidebar'
 import { IconThemeDark } from '@/assets/custom/icon-theme-dark'
 import { IconThemeLight } from '@/assets/custom/icon-theme-light'
 import { IconThemeSystem } from '@/assets/custom/icon-theme-system'
 import { cn } from '@/lib/utils'
-import { useDirection } from '@/context/direction-provider'
 import { type Collapsible, useLayout } from '@/context/layout-provider'
 import { useTheme } from '@/context/theme-provider'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import {
   Sheet,
   SheetContent,
@@ -25,17 +27,39 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { useSidebar } from './ui/sidebar'
 
-export function ConfigDrawer() {
-  const { setOpen } = useSidebar()
-  const { resetDir } = useDirection()
+// Safe wrapper for useSidebar that returns defaults when not in SidebarProvider
+function useSidebarSafe() {
+  try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const { useSidebar } = require('./ui/sidebar')
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    return useSidebar()
+  } catch {
+    return {
+      open: true,
+      setOpen: () => {},
+      toggleSidebar: () => {},
+      state: 'expanded' as const,
+      openMobile: false,
+      setOpenMobile: () => {},
+      isMobile: false,
+    }
+  }
+}
+
+export function ConfigDrawer({ className }: { className?: string }) {
+  const { variant } = useLayout()
+  const sidebarContext = useSidebarSafe()
   const { resetTheme } = useTheme()
   const { resetLayout } = useLayout()
+  
+  const isNavbarLayout = variant === 'navbar-single' || variant === 'navbar-dual'
 
   const handleReset = () => {
-    setOpen(true)
-    resetDir()
+    if (!isNavbarLayout) {
+      sidebarContext.setOpen(true)
+    }
     resetTheme()
     resetLayout()
   }
@@ -48,7 +72,7 @@ export function ConfigDrawer() {
           variant='ghost'
           aria-label='Open theme settings'
           aria-describedby='config-drawer-description'
-          className='rounded-full'
+          className={cn('rounded-full', className)}
         >
           <Settings aria-hidden='true' />
         </Button>
@@ -64,7 +88,7 @@ export function ConfigDrawer() {
           <ThemeConfig />
           <SidebarConfig />
           <LayoutConfig />
-          <DirConfig />
+          <ColorConfig />
         </div>
         <SheetFooter className='gap-2'>
           <Button
@@ -210,22 +234,31 @@ function ThemeConfig() {
     </div>
   )
 }
-
 function SidebarConfig() {
   const { defaultVariant, variant, setVariant } = useLayout()
+  const isNavbarLayout = variant === 'navbar-single' || variant === 'navbar-dual'
+  const hasSidebar = !isNavbarLayout
+  
   return (
     <div className='max-md:hidden'>
       <SectionTitle
-        title='Sidebar'
+        title='Sidebar / Navbar Style'
         showReset={defaultVariant !== variant}
         onReset={() => setVariant(defaultVariant)}
       />
+      
+      {/* Main choice: Sidebar or No Sidebar */}
       <Radio
-        value={variant}
-        onValueChange={setVariant}
-        className='grid w-full max-w-md grid-cols-3 gap-4'
-        aria-label='Select sidebar style'
-        aria-describedby='sidebar-description'
+        value={hasSidebar ? variant : 'no-sidebar'}
+        onValueChange={(v) => {
+          if (v === 'no-sidebar') {
+            setVariant('navbar-single')
+          } else {
+            setVariant(v as any)
+          }
+        }}
+        className='grid w-full max-w-md grid-cols-4 gap-4'
+        aria-label='Select sidebar presence'
       >
         {[
           {
@@ -243,22 +276,61 @@ function SidebarConfig() {
             label: 'Sidebar',
             icon: IconSidebarSidebar,
           },
+          {
+            value: 'no-sidebar',
+            label: 'No Sidebar',
+            icon: IconNoSidebar,
+          },
         ].map((item) => (
           <RadioGroupItem key={item.value} item={item} />
         ))}
       </Radio>
-      <div id='sidebar-description' className='sr-only'>
-        Choose between inset, floating, or standard sidebar layout
-      </div>
+      
+      {/* If No Sidebar selected, show navbar options */}
+      {isNavbarLayout && (
+        <>
+          <div className='mt-4 text-sm font-medium text-muted-foreground'>
+            Navbar Type
+          </div>
+          <Radio
+            value={variant}
+            onValueChange={setVariant}
+            className='mt-2 grid w-full max-w-md grid-cols-2 gap-4'
+            aria-label='Select navbar type'
+          >
+            {[
+              {
+                value: 'navbar-single',
+                label: 'Single',
+                icon: IconNavbarSingle,
+              },
+              {
+                value: 'navbar-dual',
+                label: 'Dual',
+                icon: IconNavbarDual,
+              },
+            ].map((item) => (
+              <RadioGroupItem key={item.value} item={item} />
+            ))}
+          </Radio>
+        </>
+      )}
     </div>
   )
 }
 
 function LayoutConfig() {
-  const { open, setOpen } = useSidebar()
-  const { defaultCollapsible, collapsible, setCollapsible } = useLayout()
+  const sidebarContext = useSidebarSafe()
+  const { variant, defaultCollapsible, collapsible, setCollapsible } = useLayout()
 
-  const radioState = open ? 'default' : collapsible
+  const isNavbarLayout = variant === 'navbar-single' || variant === 'navbar-dual'
+  
+  // Don't show layout config for navbar layouts
+  if (isNavbarLayout) {
+    return null
+  }
+
+  const radioState = sidebarContext.open ? 'default' : collapsible
 
   return (
     <div className='max-md:hidden'>
@@ -266,7 +338,7 @@ function LayoutConfig() {
         title='Layout'
         showReset={radioState !== 'default'}
         onReset={() => {
-          setOpen(true)
+          sidebarContext.setOpen(true)
           setCollapsible(defaultCollapsible)
         }}
       />
@@ -274,13 +346,13 @@ function LayoutConfig() {
         value={radioState}
         onValueChange={(v) => {
           if (v === 'default') {
-            setOpen(true)
+            sidebarContext.setOpen(true)
             return
           }
-          setOpen(false)
+          sidebarContext.setOpen(false)
           setCollapsible(v as Collapsible)
         }}
-        className='grid w-full max-w-md grid-cols-3 gap-4'
+        className='grid w-full max-w-md grid-cols-2 gap-4'
         aria-label='Select layout style'
         aria-describedby='layout-description'
       >
@@ -295,60 +367,130 @@ function LayoutConfig() {
             label: 'Compact',
             icon: IconLayoutCompact,
           },
-          {
-            value: 'offcanvas',
-            label: 'Full layout',
-            icon: IconLayoutFull,
-          },
         ].map((item) => (
           <RadioGroupItem key={item.value} item={item} />
         ))}
       </Radio>
       <div id='layout-description' className='sr-only'>
-        Choose between default expanded, compact icon-only, or full layout mode
+        Choose between default expanded or compact icon-only mode
       </div>
     </div>
   )
 }
 
-function DirConfig() {
-  const { defaultDir, dir, setDir } = useDirection()
+function ColorConfig() {
+  const { variant, sidebarBg, setSidebarBg, navbarBg, setNavbarBg, pageBg, setPageBg } = useLayout()
+  
+  const isNavbarLayout = variant === 'navbar-single' || variant === 'navbar-dual'
+  const isSingleNavbar = variant === 'navbar-single'
+  const isFloating = variant === 'floating'
+  
   return (
-    <div>
-      <SectionTitle
-        title='Direction'
-        showReset={defaultDir !== dir}
-        onReset={() => setDir(defaultDir)}
-      />
-      <Radio
-        value={dir}
-        onValueChange={setDir}
-        className='grid w-full max-w-md grid-cols-3 gap-4'
-        aria-label='Select site direction'
-        aria-describedby='direction-description'
-      >
-        {[
-          {
-            value: 'ltr',
-            label: 'Left to Right',
-            icon: (props: SVGProps<SVGSVGElement>) => (
-              <IconDir dir='ltr' {...props} />
-            ),
-          },
-          {
-            value: 'rtl',
-            label: 'Right to Left',
-            icon: (props: SVGProps<SVGSVGElement>) => (
-              <IconDir dir='rtl' {...props} />
-            ),
-          },
-        ].map((item) => (
-          <RadioGroupItem key={item.value} item={item} />
-        ))}
-      </Radio>
-      <div id='direction-description' className='sr-only'>
-        Choose between left-to-right or right-to-left site direction
+    <div className='max-md:hidden'>
+      <SectionTitle title='Colors' />
+      <div className='space-y-3'>
+        {isNavbarLayout && (
+          <div>
+            <Label className='text-sm mb-2 block'>Navbar Theme</Label>
+            <Radio
+              value={navbarBg || 'light'}
+              onValueChange={(v) => setNavbarBg(v)}
+              className={cn(
+                'grid w-full max-w-md gap-4',
+                isSingleNavbar ? 'grid-cols-2' : 'grid-cols-3'
+              )}
+            >
+              <Item value='light' className='group outline-none'>
+                <div className='border rounded-md p-3 text-center hover:border-primary cursor-pointer transition-all group-data-[state=checked]:bg-slate-900 group-data-[state=checked]:text-white group-data-[state=checked]:border-slate-900'>
+                  <div className='text-sm font-medium'>Light</div>
+                </div>
+              </Item>
+              {!isSingleNavbar && (
+                <Item value='dark-second' className='group outline-none'>
+                  <div className='border rounded-md p-3 text-center hover:border-primary cursor-pointer transition-all group-data-[state=checked]:bg-slate-900 group-data-[state=checked]:text-white group-data-[state=checked]:border-slate-900'>
+                    <div className='text-sm font-medium'>Dark 2nd</div>
+                  </div>
+                </Item>
+              )}
+              <Item value='dark-top' className='group outline-none'>
+                <div className='border rounded-md p-3 text-center hover:border-primary cursor-pointer transition-all group-data-[state=checked]:bg-slate-900 group-data-[state=checked]:text-white group-data-[state=checked]:border-slate-900'>
+                  <div className='text-sm font-medium'>Dark Top</div>
+                </div>
+              </Item>
+            </Radio>
+          </div>
+        )}
+        
+        {!isNavbarLayout && (
+          <div className='flex items-center gap-3'>
+            <Label htmlFor='sidebar-bg' className='text-sm min-w-[100px]'>
+              Sidebar BG
+            </Label>
+            <div className='flex gap-2 flex-1'>
+              <Input
+                id='sidebar-bg'
+                type='color'
+                value={sidebarBg || '#ffffff'}
+                onChange={(e) => setSidebarBg(e.target.value)}
+                className='h-8 w-16 cursor-pointer'
+              />
+              <Input
+                type='text'
+                value={sidebarBg}
+                onChange={(e) => setSidebarBg(e.target.value)}
+                placeholder='#ffffff'
+                className='h-8 flex-1 font-mono text-xs'
+              />
+              {sidebarBg && (
+                <Button
+                  size='sm'
+                  variant='ghost'
+                  onClick={() => setSidebarBg('')}
+                  className='h-8 px-2'
+                >
+                  Clear
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+        
+        {isFloating && (
+          <div className='flex items-center gap-3'>
+            <Label htmlFor='page-bg' className='text-sm min-w-[100px]'>
+              Page BG
+            </Label>
+            <div className='flex gap-2 flex-1'>
+              <Input
+                id='page-bg'
+                type='color'
+                value={pageBg || '#f9fafb'}
+                onChange={(e) => setPageBg(e.target.value)}
+                className='h-8 w-16 cursor-pointer'
+              />
+              <Input
+                type='text'
+                value={pageBg}
+                onChange={(e) => setPageBg(e.target.value)}
+                placeholder='#f9fafb'
+                className='h-8 flex-1 font-mono text-xs'
+              />
+              {pageBg && (
+                <Button
+                  size='sm'
+                  variant='ghost'
+                  onClick={() => setPageBg('')}
+                  className='h-8 px-2'
+                >
+                  Clear
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
 }
+
+

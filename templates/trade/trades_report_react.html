@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{% static 'react/images/favicon.svg' %}"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{% static 'react/images/favicon_light.svg' %}"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Primary Meta Tags -->
+    <title>AlgoX - Trades Report (Beta)</title>
+    <meta name="title" content="AlgoX - Trades Report" />
+
+    <!-- font family -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&display=swap"
+      rel="stylesheet"
+    />
+
+    <meta name="theme-color" content="#fff" />
+    
+    <!-- Load Vite manifest to get the correct asset paths -->
+    {% if VITE_MANIFEST %}
+        {% for css in VITE_MANIFEST.css %}
+            <link rel="stylesheet" href="{% static css %}" />
+        {% endfor %}
+    {% endif %}
+    
+    <!-- Pass Django context to React -->
+    <script>
+        window.DJANGO_CONTEXT = {
+            user: {
+                username: "{{ request.user.username }}",
+                email: "{{ request.user.email }}",
+                isAuthenticated: {{ request.user.is_authenticated|yesno:"true,false" }},
+                isBetaUIEnabled: {{ is_beta_ui|yesno:"true,false" }}
+            },
+            csrfToken: "{{ csrf_token }}",
+            apiBaseUrl: "{% url 'api_trade_report' %}",
+            apiFilterRulesUrl: "{% url 'api_trade_filter_rules' %}",
+            legacyUrl: "{% url 'trades_report_legacy' %}",
+        };
+    </script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <!-- Load the React app bundle -->
+    {% if VITE_MANIFEST %}
+        <script type="module" src="{% static VITE_MANIFEST.main %}"></script>
+    {% else %}
+        <!-- Fallback for development mode -->
+        <script type="module" src="http://localhost:5173/@vite/client"></script>
+        <script type="module" src="http://localhost:5173/src/main.tsx"></script>
+    {% endif %}
+</body>
+</html>

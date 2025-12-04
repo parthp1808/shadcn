@@ -23,10 +23,10 @@ export function AppTitle() {
             <Link
               to='/'
               onClick={() => setOpenMobile(false)}
-              className='grid flex-1 text-start text-sm leading-tight'
+              className='flex items-center gap-2 flex-1 text-start text-2xl leading-tight'
             >
-              <span className='truncate font-bold'>Shadcn-Admin</span>
-              <span className='truncate text-xs'>Vite + ShadcnUI</span>
+              <img src="https://www.vhv.rs/dpng/d/297-2973955_scotiabank-logo-hd-png-download.png" alt="AlgoX Logo" className="h-8 w-8" />
+              <span className='truncate font-bold'>AlgoX</span>
             </Link>
             <ToggleSidebar />
           </div>

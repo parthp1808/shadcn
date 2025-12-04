@@ -2,6 +2,9 @@
 @import 'tw-animate-css';
 @import './theme.css';
 
+/* Scotiabank Custom Fonts - Uncomment after placing font files in django_project/static/fonts/ */
+/* @import './scotia-fonts.css'; */
+
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
