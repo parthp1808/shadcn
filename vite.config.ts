@@ -2,15 +2,10 @@ import path from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import tailwindcss from '@tailwindcss/vite'
-import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
-    tanstackRouter({
-      target: 'react',
-      autoCodeSplitting: true,
-    }),
     react(),
     tailwindcss(),
   ],
@@ -19,7 +14,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  base: '/static/react/',
+  base: '/static/',
   build: {
     // Django frontend folder structure - outputs to ../pkg/dist
     // Django collectstatic will handle copying to final static folder
@@ -27,8 +22,13 @@ export default defineConfig({
     assetsDir: 'assets',
     manifest: true,
     rollupOptions: {
+      input: {
+        dashboard: path.resolve(__dirname, 'src/entries/dashboard.tsx'),
+        'trades-report': path.resolve(__dirname, 'src/entries/trades-report.tsx'),
+        'trades-report-v2': path.resolve(__dirname, 'src/entries/trades-report-v2.tsx'),
+      },
       output: {
-        entryFileNames: 'assets/[name]-[hash].js',
+        entryFileNames: 'assets/[name].js',
         chunkFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash].[ext]',
       },

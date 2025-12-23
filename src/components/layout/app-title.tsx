@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
@@ -8,6 +7,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { Button } from '../ui/button'
+
+import { Link } from '@/components/link'
 
 export function AppTitle() {
   const { setOpenMobile } = useSidebar()
@@ -21,7 +22,8 @@ export function AppTitle() {
         >
           <div>
             <Link
-              to='/'
+              href='/'
+              isReact={true}
               onClick={() => setOpenMobile(false)}
               className='flex items-center gap-2 flex-1 text-start text-2xl leading-tight'
             >

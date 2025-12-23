@@ -10,18 +10,22 @@ import { sidebarData } from './data/sidebar-data'
 import { NavGroup } from './nav-group'
 import { AppTitle } from './app-title'
 
-export function AppSidebar() {
+export function AppSidebar({ showLogo = true }: { showLogo?: boolean }) {
   const { collapsible, variant, sidebarBg } = useLayout()
-  const sidebarVariant = variant === 'navbar-single' || variant === 'navbar-dual' ? 'inset' : variant
+  const sidebarVariant = (variant === 'floating' || variant === 'inset') ? variant : 'sidebar'
+
   return (
-    <Sidebar 
-      collapsible={collapsible} 
+    <Sidebar
+      collapsible={collapsible}
       variant={sidebarVariant}
       style={sidebarBg ? { backgroundColor: sidebarBg } : undefined}
+      className="top-16 h-[calc(100vh-4rem)]" // Offset by header height
     >
-      <SidebarHeader>
-        <AppTitle />
-      </SidebarHeader>
+      {showLogo && (
+        <SidebarHeader>
+          <AppTitle />
+        </SidebarHeader>
+      )}
       <SidebarContent>
         {sidebarData.navGroups.map((props) => (
           <NavGroup key={props.title} {...props} />

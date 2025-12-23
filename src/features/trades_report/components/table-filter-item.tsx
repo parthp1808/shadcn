@@ -58,7 +58,7 @@ export function TableFilterItem({
         const values = Array.isArray(filter.value) ? filter.value : ['', '']
         const from = values[0] ? new Date(values[0]) : undefined
         const to = values[1] ? new Date(values[1]) : undefined
-        
+
         return (
           <DateRangePicker
             value={{ from, to }}
@@ -223,7 +223,7 @@ export function TableFilterItem({
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[120px] p-0">
+        <PopoverContent className="w-[180px] p-0">
           <Command>
             <CommandList>
               <CommandEmpty>No operators found.</CommandEmpty>

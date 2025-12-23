@@ -34,12 +34,17 @@ export function DataDateSelector({ className }: { className?: string }) {
         <Button
           variant='outline'
           className={cn(
-            'justify-start text-left font-normal h-9 gap-2',
+            'justify-start text-left font-normal h-10 gap-3 px-3 transition-all hover:bg-muted/50 overflow-hidden',
             className
           )}
         >
-          <Calendar className='h-4 w-4' />
-          <span className='text-sm'>{format(selectedDate, 'MMM dd, yyyy')}</span>
+          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 text-primary">
+            <Calendar className='h-4 w-4' />
+          </div>
+          <div className="flex flex-col leading-tight">
+            <span className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground/70">EOD Date</span>
+            <span className='text-[13px] font-bold tabular-nums'>{format(selectedDate, 'MMM dd, yyyy')}</span>
+          </div>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-56'>
@@ -58,9 +63,9 @@ export function DataDateSelector({ className }: { className?: string }) {
             </div>
           </DropdownMenuItem>
         ))}
-        
+
         <DropdownMenuSeparator />
-        
+
         <DropdownMenuLabel className='text-xs font-semibold text-muted-foreground'>
           Month Ends
         </DropdownMenuLabel>

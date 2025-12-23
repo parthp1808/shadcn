@@ -1,8 +1,6 @@
 import React from 'react'
-import { useNavigate } from '@tanstack/react-router'
-import { ArrowRight, ChevronRight, Laptop, Moon, Sun } from 'lucide-react'
+import { ArrowRight, ChevronRight } from 'lucide-react'
 import { useSearch } from '@/context/search-provider'
-import { useTheme } from '@/context/theme-provider'
 import {
   CommandDialog,
   CommandEmpty,
@@ -15,9 +13,11 @@ import {
 import { sidebarData } from './layout/data/sidebar-data'
 import { ScrollArea } from './ui/scroll-area'
 
+/**
+ * Command Menu updated for Django Hybrid/MPA setup.
+ * Navigates via window.location.href since different pages are separate bundles.
+ */
 export function CommandMenu() {
-  const navigate = useNavigate()
-  const { setTheme } = useTheme()
   const { open, setOpen } = useSearch()
 
   const runCommand = React.useCallback(
@@ -28,6 +28,12 @@ export function CommandMenu() {
     [setOpen]
   )
 
+  const handleNavigate = (url: string) => {
+    runCommand(() => {
+      window.location.href = url
+    })
+  }
+
   return (
     <CommandDialog modal open={open} onOpenChange={setOpen}>
       <CommandInput placeholder='Type a command or search...' />
@@ -37,20 +43,12 @@ export function CommandMenu() {
           {sidebarData.navGroups.map((group) => (
             <CommandGroup key={group.title} heading={group.title}>
               {group.items.map((navItem, i) => {
-                if (navItem.url)
+                if ('url' in navItem && navItem.url)
                   return (
                     <CommandItem
                       key={`${navItem.url}-${i}`}
                       value={navItem.title}
-                      onSelect={() => {
-                        runCommand(() => {
-                          if ((navItem as any).external) {
-                            window.location.href = navItem.url as string
-                          } else {
-                            navigate({ to: navItem.url })
-                          }
-                        })
-                      }}
+                      onSelect={() => handleNavigate(navItem.url as string)}
                     >
                       <div className='flex size-4 items-center justify-center'>
                         <ArrowRight className='text-muted-foreground/80 size-2' />
@@ -59,43 +57,26 @@ export function CommandMenu() {
                     </CommandItem>
                   )
 
-                return navItem.items?.map((subItem, i) => (
-                  <CommandItem
-                    key={`${navItem.title}-${subItem.url}-${i}`}
-                    value={`${navItem.title}-${subItem.url}`}
-                    onSelect={() => {
-                      runCommand(() => {
-                        if ((subItem as any).external) {
-                          window.location.href = subItem.url as string
-                        } else {
-                          navigate({ to: subItem.url })
-                        }
-                      })
-                    }}
-                  >
-                    <div className='flex size-4 items-center justify-center'>
-                      <ArrowRight className='text-muted-foreground/80 size-2' />
-                    </div>
-                    {navItem.title} <ChevronRight /> {subItem.title}
-                  </CommandItem>
-                ))
+                if ('items' in navItem && navItem.items) {
+                  return navItem.items.map((subItem, si) => (
+                    <CommandItem
+                      key={`${navItem.title}-${subItem.url}-${si}`}
+                      value={`${navItem.title}-${subItem.url}`}
+                      onSelect={() => handleNavigate(subItem.url as string)}
+                    >
+                      <div className='flex size-4 items-center justify-center'>
+                        <ArrowRight className='text-muted-foreground/80 size-2' />
+                      </div>
+                      {navItem.title} <ChevronRight className="h-3 w-3 mx-1" /> {subItem.title}
+                    </CommandItem>
+                  ))
+                }
+
+                return null
               })}
             </CommandGroup>
           ))}
           <CommandSeparator />
-          <CommandGroup heading='Theme'>
-            <CommandItem onSelect={() => runCommand(() => setTheme('light'))}>
-              <Sun /> <span>Light</span>
-            </CommandItem>
-            <CommandItem onSelect={() => runCommand(() => setTheme('dark'))}>
-              <Moon className='scale-90' />
-              <span>Dark</span>
-            </CommandItem>
-            <CommandItem onSelect={() => runCommand(() => setTheme('system'))}>
-              <Laptop />
-              <span>System</span>
-            </CommandItem>
-          </CommandGroup>
         </ScrollArea>
       </CommandList>
     </CommandDialog>

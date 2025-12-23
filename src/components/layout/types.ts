@@ -1,5 +1,3 @@
-import { type LinkProps } from '@tanstack/react-router'
-
 type User = {
   name: string
   email: string
@@ -10,16 +8,17 @@ type BaseNavItem = {
   title: string
   badge?: string
   icon?: React.ElementType
+  isReact?: boolean
 }
 
 type NavLink = BaseNavItem & {
-  url: LinkProps['to'] | (string & {})
+  url: string
   items?: never
   external?: boolean
 }
 
 type NavCollapsible = BaseNavItem & {
-  items: (BaseNavItem & { url: LinkProps['to'] | (string & {}); external?: boolean })[]
+  items: (BaseNavItem & { url: string; external?: boolean })[]
   url?: never
 }
 

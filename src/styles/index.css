@@ -8,16 +8,19 @@
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
+  :root {
+    font-size: 16px;
+  }
   * {
     @apply border-border outline-ring/50;
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
   html {
-    @apply overflow-x-hidden;
+    @apply overflow-x-hidden antialiased font-sans;
   }
   body {
-    @apply bg-background text-foreground has-[div[data-variant='inset']]:bg-sidebar min-h-svh w-full;
+    @apply bg-background text-foreground text-base leading-relaxed selection:bg-primary/10 min-h-svh w-full;
   }
 
   /* Override Radix scroll locking for sticky headers */

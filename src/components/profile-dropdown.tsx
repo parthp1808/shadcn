@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { SignOutDialog } from '@/components/sign-out-dialog'
+import { BetaUIToggle } from '@/components/beta-ui-toggle'
 
 export function ProfileDropdown({ className, isDark }: { className?: string, isDark?: boolean }) {
   const [open, setOpen] = useDialogState()
@@ -36,6 +37,10 @@ export function ProfileDropdown({ className, isDark }: { className?: string, isD
               </p>
             </div>
           </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <div className='p-1'>
+            <BetaUIToggle />
+          </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
             Sign out

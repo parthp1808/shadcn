@@ -1,43 +1,39 @@
 import { createContext, useContext, useState } from 'react'
 import { getCookie, setCookie } from '@/lib/cookies'
 
+export type Variant = 'sidebar' | 'dual-navbar' | 'floating' | 'inset' | 'navbar-single' | 'navbar-dual'
 export type Collapsible = 'offcanvas' | 'icon' | 'none'
-export type Variant = 'inset' | 'sidebar' | 'floating' | 'navbar-single' | 'navbar-dual'
 
-// Cookie constants following the pattern from sidebar.tsx
-const LAYOUT_COLLAPSIBLE_COOKIE_NAME = 'layout_collapsible'
+// Cookie constants
 const LAYOUT_VARIANT_COOKIE_NAME = 'layout_variant'
-const LAYOUT_SIDEBAR_BG_COOKIE_NAME = 'layout_sidebar_bg'
-const LAYOUT_NAVBAR_BG_COOKIE_NAME = 'layout_navbar_bg'
-const LAYOUT_PAGE_BG_COOKIE_NAME = 'layout_page_bg'
+const LAYOUT_COLLAPSIBLE_COOKIE_NAME = 'layout_collapsible'
+const LAYOUT_NAVBAR_THEME_COOKIE_NAME = 'layout_navbar_theme'
 const LAYOUT_COOKIE_MAX_AGE = 60 * 60 * 24 * 7 // 7 days
 
 // Default values
-const DEFAULT_VARIANT = 'inset'
-const DEFAULT_COLLAPSIBLE = 'icon'
-const DEFAULT_SIDEBAR_BG = ''
-const DEFAULT_NAVBAR_BG = '' // Empty = light mode
-const DEFAULT_PAGE_BG = ''
+const DEFAULT_VARIANT: Variant = 'sidebar'
+const DEFAULT_COLLAPSIBLE: Collapsible = 'offcanvas'
 
 type LayoutContextType = {
-  resetLayout: () => void
+  variant: Variant
+  setVariant: (variant: Variant | string) => void
+  defaultVariant: Variant
 
-  defaultCollapsible: Collapsible
   collapsible: Collapsible
   setCollapsible: (collapsible: Collapsible) => void
-
-  defaultVariant: Variant
-  variant: Variant
-  setVariant: (variant: Variant) => void
+  defaultCollapsible: Collapsible
 
   sidebarBg: string
-  setSidebarBg: (color: string) => void
+  setSidebarBg: (bg: string) => void
 
   navbarBg: string
-  setNavbarBg: (color: string) => void
+  setNavbarBg: (bg: string) => void
 
   pageBg: string
-  setPageBg: (color: string) => void
+  setPageBg: (bg: string) => void
+
+  toggleVariant: () => void
+  resetLayout: () => void
 }
 
 const LayoutContext = createContext<LayoutContextType | null>(null)
@@ -47,86 +43,71 @@ type LayoutProviderProps = {
 }
 
 export function LayoutProvider({ children }: LayoutProviderProps) {
-  const [collapsible, _setCollapsible] = useState<Collapsible>(() => {
-    const saved = getCookie(LAYOUT_COLLAPSIBLE_COOKIE_NAME)
-    return (saved as Collapsible) || DEFAULT_COLLAPSIBLE
-  })
-
   const [variant, _setVariant] = useState<Variant>(() => {
     const saved = getCookie(LAYOUT_VARIANT_COOKIE_NAME)
     return (saved as Variant) || DEFAULT_VARIANT
   })
 
-  const [sidebarBg, _setSidebarBg] = useState<string>(() => {
-    return getCookie(LAYOUT_SIDEBAR_BG_COOKIE_NAME) || DEFAULT_SIDEBAR_BG
+  const [collapsible, _setCollapsible] = useState<Collapsible>(() => {
+    const saved = getCookie(LAYOUT_COLLAPSIBLE_COOKIE_NAME)
+    return (saved as Collapsible) || DEFAULT_COLLAPSIBLE
   })
 
-  const [navbarBg, _setNavbarBg] = useState<string>(() => {
-    return getCookie(LAYOUT_NAVBAR_BG_COOKIE_NAME) || DEFAULT_NAVBAR_BG
+  const [sidebarBg, setSidebarBg] = useState('')
+  const [navbarBg, _setNavbarBg] = useState(() => {
+    return getCookie(LAYOUT_NAVBAR_THEME_COOKIE_NAME) || 'light'
   })
+  const [pageBg, setPageBg] = useState('')
 
-  const [pageBg, _setPageBg] = useState<string>(() => {
-    return getCookie(LAYOUT_PAGE_BG_COOKIE_NAME) || DEFAULT_PAGE_BG
-  })
+  const setVariant = (newVariant: Variant | string) => {
+    const v = newVariant as Variant
+    _setVariant(v)
+    setCookie(LAYOUT_VARIANT_COOKIE_NAME, v, LAYOUT_COOKIE_MAX_AGE)
+  }
 
   const setCollapsible = (newCollapsible: Collapsible) => {
     _setCollapsible(newCollapsible)
-    setCookie(
-      LAYOUT_COLLAPSIBLE_COOKIE_NAME,
-      newCollapsible,
-      LAYOUT_COOKIE_MAX_AGE
-    )
+    setCookie(LAYOUT_COLLAPSIBLE_COOKIE_NAME, newCollapsible, LAYOUT_COOKIE_MAX_AGE)
   }
 
-  const setVariant = (newVariant: Variant) => {
-    _setVariant(newVariant)
-    setCookie(LAYOUT_VARIANT_COOKIE_NAME, newVariant, LAYOUT_COOKIE_MAX_AGE)
+  const setNavbarBg = (bg: string) => {
+    _setNavbarBg(bg)
+    setCookie(LAYOUT_NAVBAR_THEME_COOKIE_NAME, bg, LAYOUT_COOKIE_MAX_AGE)
   }
 
-  const setSidebarBg = (color: string) => {
-    _setSidebarBg(color)
-    setCookie(LAYOUT_SIDEBAR_BG_COOKIE_NAME, color, LAYOUT_COOKIE_MAX_AGE)
-  }
-
-  const setNavbarBg = (color: string) => {
-    _setNavbarBg(color)
-    setCookie(LAYOUT_NAVBAR_BG_COOKIE_NAME, color, LAYOUT_COOKIE_MAX_AGE)
-  }
-
-  const setPageBg = (color: string) => {
-    _setPageBg(color)
-    setCookie(LAYOUT_PAGE_BG_COOKIE_NAME, color, LAYOUT_COOKIE_MAX_AGE)
+  const toggleVariant = () => {
+    const newVariant = variant === 'sidebar' ? 'dual-navbar' : 'sidebar'
+    setVariant(newVariant)
   }
 
   const resetLayout = () => {
-    setCollapsible(DEFAULT_COLLAPSIBLE)
     setVariant(DEFAULT_VARIANT)
-    setSidebarBg(DEFAULT_SIDEBAR_BG)
-    setNavbarBg(DEFAULT_NAVBAR_BG)
-    setPageBg(DEFAULT_PAGE_BG)
+    setCollapsible(DEFAULT_COLLAPSIBLE)
+    setSidebarBg('')
+    setNavbarBg('')
+    setPageBg('')
   }
 
   const contextValue: LayoutContextType = {
-    resetLayout,
-    defaultCollapsible: DEFAULT_COLLAPSIBLE,
-    collapsible,
-    setCollapsible,
-    defaultVariant: DEFAULT_VARIANT,
     variant,
     setVariant,
+    defaultVariant: DEFAULT_VARIANT,
+    collapsible,
+    setCollapsible,
+    defaultCollapsible: DEFAULT_COLLAPSIBLE,
     sidebarBg,
     setSidebarBg,
     navbarBg,
     setNavbarBg,
     pageBg,
     setPageBg,
+    toggleVariant,
+    resetLayout,
   }
 
   return <LayoutContext value={contextValue}>{children}</LayoutContext>
 }
 
-// Define the hook for the provider
-// eslint-disable-next-line react-refresh/only-export-components
 export function useLayout() {
   const context = useContext(LayoutContext)
   if (!context) {

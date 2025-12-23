@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ListFilter, X } from 'lucide-react'
+import { ListFilter } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -18,6 +18,15 @@ export function TableFilterList({
   availableColumns,
 }: TableFilterListProps) {
   const [open, setOpen] = useState(false)
+  const [draftFilters, setDraftFilters] = useState<TableFilter[]>(filters)
+
+  // Sync draft with actual filters when popover opens
+  const handleOpenChange = (newOpen: boolean) => {
+    if (newOpen) {
+      setDraftFilters(filters)
+    }
+    setOpen(newOpen)
+  }
 
   const addFilter = () => {
     if (availableColumns.length === 0) return
@@ -29,26 +38,40 @@ export function TableFilterList({
       operator: 'eq',
       variant: 'text',
     }
-    onFiltersChange([...filters, newFilter])
+    setDraftFilters([...draftFilters, newFilter])
   }
 
   const updateFilter = (index: number, updates: Partial<TableFilter>) => {
-    const newFilters = [...filters]
+    const newFilters = [...draftFilters]
     newFilters[index] = { ...newFilters[index], ...updates }
-    onFiltersChange(newFilters)
+    setDraftFilters(newFilters)
   }
 
   const removeFilter = (index: number) => {
-    const newFilters = filters.filter((_, i) => i !== index)
-    onFiltersChange(newFilters)
+    const newFilters = draftFilters.filter((_, i) => i !== index)
+    setDraftFilters(newFilters)
   }
 
-  const resetFilters = () => {
+  const handleApply = () => {
+    // Optional: Filter out empty values before applying
+    const validFilters = draftFilters.filter(f => {
+      if (['isEmpty', 'isNotEmpty'].includes(f.operator)) return true
+      if (Array.isArray(f.value)) return f.value.length > 0
+      return f.value !== '' && f.value !== null && f.value !== undefined
+    })
+
+    onFiltersChange(validFilters)
+    setOpen(false)
+  }
+
+  const handleReset = () => {
+    setDraftFilters([])
     onFiltersChange([])
+    setOpen(false)
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="font-normal">
           <ListFilter className="text-muted-foreground mr-2 h-4 w-4" />
@@ -60,44 +83,53 @@ export function TableFilterList({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="min-w-[600px] w-auto max-w-[90vw] p-4" align="start">
+      <PopoverContent className="min-w-[500px] w-auto max-w-[90vw] p-4" align="start">
         <div className="space-y-4">
-          <div>
-            <h4 className="font-medium leading-none">
-              {filters.length > 0 ? 'Filters' : 'No filters applied'}
-            </h4>
-            <p className="text-sm text-muted-foreground mt-1">
-              {filters.length > 0
-                ? 'Modify filters to refine your results.'
-                : 'Add filters to refine your results.'}
-            </p>
+          <div className="flex items-center justify-between border-b pb-2">
+            <div>
+              <h4 className="font-semibold text-sm">Filters</h4>
+              <p className="text-xs text-muted-foreground mt-0.5">Refine your report results.</p>
+            </div>
+            {draftFilters.length > 0 && (
+              <Button variant="ghost" size="sm" onClick={handleReset} className="h-8 text-xs text-red-600 hover:text-red-700 hover:bg-red-50">
+                Reset All
+              </Button>
+            )}
           </div>
 
-          {filters.length > 0 && (
-            <div className="space-y-3">
-              {filters.map((filter, index) => (
-                <div key={index}>
+          <div className="max-h-[300px] overflow-y-auto pr-1">
+            {draftFilters.length > 0 ? (
+              <div className="space-y-3 pt-1">
+                {draftFilters.map((filter, index) => (
                   <TableFilterItem
+                    key={index}
                     filter={filter}
                     availableColumns={availableColumns}
                     onUpdate={(updates) => updateFilter(index, updates)}
                     onRemove={() => removeFilter(index)}
                   />
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="flex items-center gap-2">
-            <Button size="sm" onClick={addFilter} disabled={availableColumns.length === 0}>
-              Add filter
-            </Button>
-            {filters.length > 0 && (
-              <Button variant="outline" size="sm" onClick={resetFilters}>
-                <X className="mr-2 h-4 w-4" />
-                Reset
-              </Button>
+                ))}
+              </div>
+            ) : (
+              <div className="py-6 text-center text-sm text-muted-foreground italic border-2 border-dashed rounded-lg">
+                No filters added yet.
+              </div>
             )}
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t mt-4">
+            <Button variant="outline" size="sm" onClick={addFilter} disabled={availableColumns.length === 0}>
+              Add filter row
+            </Button>
+
+            <div className="flex gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button size="sm" onClick={handleApply} className="min-w-[80px]">
+                Apply
+              </Button>
+            </div>
           </div>
         </div>
       </PopoverContent>

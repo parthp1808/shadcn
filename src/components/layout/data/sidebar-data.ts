@@ -1,7 +1,10 @@
 import {
-  LayoutDashboard,
-  ListTodo,
-  HelpCircle,
+  LayoutGrid,
+  ScrollText,
+  BarChart3,
+  PieChart,
+  ShieldCheck,
+  LifeBuoy,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -18,12 +21,13 @@ export const sidebarData: SidebarData = {
         {
           title: 'Status Dashboard',
           url: '/',
-          icon: LayoutDashboard,
+          icon: LayoutGrid,
+          isReact: true,
         },
         {
           title: 'CORA',
           url: '/overruns',
-          icon: ListTodo,
+          icon: ScrollText,
           external: true,
         },
       ],
@@ -34,20 +38,26 @@ export const sidebarData: SidebarData = {
         {
           title: 'Exposure Report',
           url: '/exposure_report',
-          icon: ListTodo,
+          icon: PieChart,
           external: true,
         },
         {
           title: 'Risk Appetite Report',
           url: '/risk_appetite_report',
-          icon: ListTodo,
+          icon: ShieldCheck,
           external: true,
         },
         {
           title: 'Trades Report',
           url: '/trades_report',
-          icon: ListTodo,
-          // Keep this internal since we're on the trades_report page
+          icon: BarChart3,
+        },
+        {
+          title: 'Trades Report V2',
+          url: '/trades_report_v2',
+          icon: BarChart3,
+          isReact: true,
+          badge: 'NEW',
         },
       ],
     },
@@ -57,7 +67,7 @@ export const sidebarData: SidebarData = {
         {
           title: 'Help Center',
           url: '/help-center',
-          icon: HelpCircle,
+          icon: LifeBuoy,
           external: true,
         },
       ],

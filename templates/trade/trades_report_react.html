@@ -1,4 +1,3 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,13 +5,13 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="{% static 'react/images/favicon.svg' %}"
+      href="{{ url_for('static', filename='react/images/favicon.svg') }}"
       media="(prefers-color-scheme: light)"
     />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="{% static 'react/images/favicon_light.svg' %}"
+      href="{{ url_for('static', filename='react/images/favicon_light.svg') }}"
       media="(prefers-color-scheme: dark)"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,7 +33,7 @@
     <!-- Load Vite manifest to get the correct asset paths -->
     {% if VITE_MANIFEST %}
         {% for css in VITE_MANIFEST.css %}
-            <link rel="stylesheet" href="{% static css %}" />
+            <link rel="stylesheet" href="{{ url_for('static', filename=css) }}" />
         {% endfor %}
     {% endif %}
     
@@ -44,13 +43,13 @@
             user: {
                 username: "{{ request.user.username }}",
                 email: "{{ request.user.email }}",
-                isAuthenticated: {{ request.user.is_authenticated|yesno:"true,false" }},
-                isBetaUIEnabled: {{ is_beta_ui|yesno:"true,false" }}
+                isAuthenticated: {{ 'true' if request.user.is_authenticated else 'false' }},
+                isBetaUIEnabled: {{ 'true' if is_beta_ui else 'false' }}
             },
-            csrfToken: "{{ csrf_token }}",
-            apiBaseUrl: "{% url 'api_trade_report' %}",
-            apiFilterRulesUrl: "{% url 'api_trade_filter_rules' %}",
-            legacyUrl: "{% url 'trades_report_legacy' %}",
+            csrfToken: "{{ csrf_token() }}",
+            apiBaseUrl: "{{ url_for('api_trade_report') }}",
+            apiFilterRulesUrl: "{{ url_for('api_trade_filter_rules') }}",
+            legacyUrl: "{{ url_for('trades_report_legacy') }}",
         };
     </script>
 </head>
@@ -59,7 +58,7 @@
     
     <!-- Load the React app bundle -->
     {% if VITE_MANIFEST %}
-        <script type="module" src="{% static VITE_MANIFEST.main %}"></script>
+        <script type="module" src="{{ url_for('static', filename=VITE_MANIFEST.main) }}"></script>
     {% else %}
         <!-- Fallback for development mode -->
         <script type="module" src="http://localhost:5173/@vite/client"></script>

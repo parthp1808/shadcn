@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Header } from '@/components/layout/header'
+
 import { Main } from '@/components/layout/main'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
@@ -67,7 +67,7 @@ export function TradesReport() {
 
   return (
     <>
-      <Header fixed />
+
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6 min-w-0'>
         <div className='flex flex-wrap items-end justify-between gap-2'>
@@ -99,7 +99,7 @@ export function TradesReport() {
                 Download CSV
               </Button>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 w-full overflow-hidden">
               <TradesTable filters={filters} />
             </div>
           </TabsContent>
